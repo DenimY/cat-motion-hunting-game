@@ -208,7 +208,10 @@ body,
 .loading-cat {
   width: min(58vw, 280px);
   height: auto;
-  filter: drop-shadow(0 18px 28px rgba(40, 28, 16, 0.18));
+  border-radius: 28px;
+  object-fit: cover;
+  background: #fffaf4;
+  box-shadow: 0 18px 36px rgba(40, 28, 16, 0.16);
   animation: loading-breathe 2.4s ease-in-out infinite;
 }
 

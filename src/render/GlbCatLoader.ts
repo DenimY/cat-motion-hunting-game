@@ -28,9 +28,9 @@ export class GlbCatLoader {
               : obj.name.toLowerCase().includes('point')
                 ? (breed.point ?? breed.fur)
                 : breed.fur;
-          obj.material = createToonMaterial(color);
-          obj.castShadow = true;
-          obj.receiveShadow = true;
+          obj.material = createToonMaterial(color, { flat: true });
+          obj.castShadow = false;
+          obj.receiveShadow = false;
         }
       });
 

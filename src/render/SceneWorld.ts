@@ -26,11 +26,11 @@ export class SceneWorld {
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = false;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     // Cooking-game-like FPS framing: eye height, slight downward tilt.
-    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.05, 40);
+    this.camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.05, 40);
     this.camera.position.set(0, 1.28, 1.55);
     this.camera.lookAt(0, 0.28, -0.55);
 
@@ -77,14 +77,12 @@ export class SceneWorld {
   }
 
   private addLights(): void {
-    const hemi = new THREE.HemisphereLight(0xfff0f6, 0xb8d9c8, 1.15);
-    const key = new THREE.DirectionalLight(0xfff2d6, 1.2);
-    key.position.set(2.5, 5.5, 3);
-    key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    const fill = new THREE.DirectionalLight(0xc9e7ff, 0.45);
-    fill.position.set(-3, 2.5, 1);
-    this.scene.add(hemi, key, fill);
+    // Flat cartoon lighting: mostly ambient, tiny key — avoids plastic 3D shading.
+    const hemi = new THREE.HemisphereLight(0xfff5fb, 0xe8f4ff, 1.35);
+    const key = new THREE.DirectionalLight(0xffffff, 0.35);
+    key.position.set(1.5, 4, 2);
+    key.castShadow = false;
+    this.scene.add(hemi, key);
   }
 
   private addDaycareRoom(): void {
@@ -104,17 +102,17 @@ export class SceneWorld {
     }
 
     // Pastel walls
-    const wallMat = createToonMaterial('#fff5fb');
+    const wallMat = createToonMaterial('#fff5fb', { flat: true });
     const back = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.4), wallMat);
     back.position.set(0, 1.7, -3.4);
     this.scene.add(back);
 
-    const left = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.4), createToonMaterial('#e8f8ff'));
+    const left = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.4), createToonMaterial('#e8f8ff', { flat: true }));
     left.position.set(-3.4, 1.7, -1);
     left.rotation.y = Math.PI / 2;
     this.scene.add(left);
 
-    const right = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.4), createToonMaterial('#fff8e6'));
+    const right = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.4), createToonMaterial('#fff8e6', { flat: true }));
     right.position.set(3.4, 1.7, -1);
     right.rotation.y = -Math.PI / 2;
     this.scene.add(right);
@@ -122,7 +120,7 @@ export class SceneWorld {
     // Window + soft sky
     const windowPane = new THREE.Mesh(
       new THREE.PlaneGeometry(1.8, 1.2),
-      createToonMaterial('#9ad7ff'),
+      createToonMaterial('#9ad7ff', { flat: true }),
     );
     windowPane.position.set(-1.2, 2.0, -3.35);
     this.scene.add(windowPane);
@@ -141,42 +139,42 @@ export class SceneWorld {
     // Soft toy basket
     const basket = new THREE.Mesh(
       new THREE.CylinderGeometry(0.28, 0.32, 0.25, 12),
-      createToonMaterial('#f0c27a'),
+      createToonMaterial('#f0c27a', { flat: true }),
     );
     basket.position.set(1.55, 0.14, -0.35);
-    basket.castShadow = true;
+    
     addOutline(basket, 0.02);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), createToonMaterial('#ff7aa2'));
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), createToonMaterial('#ff7aa2', { flat: true }));
     ball.position.set(1.55, 0.32, -0.35);
     this.scene.add(basket, ball);
 
     // Low play bench / cushions
     const cushion = new THREE.Mesh(
       new THREE.BoxGeometry(1.1, 0.18, 0.55),
-      createToonMaterial('#9ad0c2'),
+      createToonMaterial('#9ad0c2', { flat: true }),
     );
     cushion.position.set(-1.6, 0.12, -0.2);
-    cushion.castShadow = true;
+    
     addOutline(cushion, 0.02);
     this.scene.add(cushion);
   }
 
   private addCatTower(x: number, y: number, z: number): void {
-    const wood = createToonMaterial('#e7c6a0');
-    const carpet = createToonMaterial('#c9a0dc');
+    const wood = createToonMaterial('#e7c6a0', { flat: true });
+    const carpet = createToonMaterial('#c9a0dc', { flat: true });
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.35, 10), wood);
     pole.position.set(x, y + 0.7, z);
-    pole.castShadow = true;
+    
     addOutline(pole, 0.03);
 
     const platform = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.08, 16), carpet);
     platform.position.set(x, y + 0.85, z);
-    platform.castShadow = true;
+    
     addOutline(platform, 0.03);
 
     const house = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.55), carpet);
     house.position.set(x, y + 0.28, z);
-    house.castShadow = true;
+    
     addOutline(house, 0.03);
 
     const top = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.07, 14), wood);
@@ -185,14 +183,14 @@ export class SceneWorld {
   }
 
   private addScratcher(x: number, y: number, z: number): void {
-    const sisal = createToonMaterial('#d2b48c');
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.08, 14), createToonMaterial('#8fd3c8'));
+    const sisal = createToonMaterial('#d2b48c', { flat: true });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.08, 14), createToonMaterial('#8fd3c8', { flat: true }));
     base.position.set(x, y + 0.04, z);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.85, 12), sisal);
     pole.position.set(x, y + 0.5, z);
-    pole.castShadow = true;
+    
     addOutline(pole, 0.03);
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), createToonMaterial('#ff9ebd'));
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), createToonMaterial('#ff9ebd', { flat: true }));
     pad.position.set(x, y + 0.95, z);
     this.scene.add(base, pole, pad);
   }
