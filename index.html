@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <title>Cat Motion Hunting</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="고양이 모션 게임 화면"></canvas>
+      <video id="camera" playsinline muted autoplay></video>
+      <canvas id="hand-debug" width="320" height="240" aria-hidden="true"></canvas>
+
+      <header id="hud-top">
+        <h1>Cat Motion Hunting</h1>
+        <p id="status-line">카메라 준비 중…</p>
+      </header>
+
+      <aside id="hud-panel">
+        <label>
+          고양이
+          <select id="breed-select"></select>
+        </label>
+        <label>
+          장난감
+          <select id="toy-select"></select>
+        </label>
+        <label class="toggle">
+          <input id="camera-toggle" type="checkbox" checked />
+          손 트래킹
+        </label>
+        <label class="toggle">
+          <input id="mirror-toggle" type="checkbox" checked />
+          셀피 미러
+        </label>
+        <button id="fullscreen-btn" type="button">전체화면 / TV</button>
+      </aside>
+
+      <footer id="hud-hint">
+        손 또는 마우스/터치로 낚시대를 움직이세요. 잡히면 잠깐 멈춘 뒤 다시 시작합니다.
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
