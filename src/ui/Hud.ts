@@ -54,4 +54,11 @@ export class Hud {
   setStatus(msg: string): void {
     this.status.textContent = msg;
   }
+
+  show(): void {
+    for (const sel of ['#hud-top', '#hud-panel', '#hud-hint']) {
+      const el = document.querySelector(sel);
+      if (el) el.removeAttribute('hidden');
+    }
+  }
 }

@@ -55,7 +55,17 @@ CDN 없이 동작합니다.
 - `public/mediapipe/wasm/`
 - `public/mediapipe/models/hand_landmarker.task`
 
+## 시작 화면 · 로딩
+
+앱 실행 시 **시작 화면**이 먼저 보입니다.
+
+- 중앙: 영문 타이틀 `Cat Motion Hunting`
+- 비주얼: 루어(깃털)를 물고 플레이어를 바라보는 검은 고양이
+- 하단: 작은 로딩 바
+- 최소 로딩 시간 기본값 **1초** (`MIN_LOADING_MS` in `src/ui/LoadingScreen.ts`) — MediaPipe 초기화와 병렬로 진행
+
 ## 실행
+
 
 ```bash
 cd ~/Documents/Project/git/cat-motion-hunting-game
