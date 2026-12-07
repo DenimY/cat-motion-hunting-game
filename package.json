@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "node scripts/vendor-mediapipe.mjs && vite",
     "dev:host": "vite --host",
+    "dev:https": "node scripts/vendor-mediapipe.mjs && HTTPS_REQUIRED=true vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
+    "preview:https": "HTTPS_REQUIRED=true vite preview --host",
     "typecheck": "tsc --noEmit",
     "vendor:mediapipe": "node scripts/vendor-mediapipe.mjs",
     "postinstall": "node scripts/vendor-mediapipe.mjs"

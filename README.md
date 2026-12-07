@@ -25,6 +25,22 @@ CDN 없이 동작합니다.
 
 `npm install` / `npm run vendor:mediapipe` 가 wasm을 `public/`으로 복사합니다. 모델은 최초 1회 다운로드되어 저장소에 포함됩니다.
 
+## git에 올라가면 안 되는 파일
+
+이 레포는 아래를 `.gitignore`로 제외합니다.
+
+- `node_modules/`
+- `dist/`
+- `.env`, `.env.*`
+- `coverage/`, `*.log`
+- `.idea/`, `.vscode/` (IDE 설정)
+- `certs/` (로컬 HTTPS용 키/인증서 — mkcert로 생성)
+
+반대로, **오프라인 필수** 때문에 다음 파일들은 의도적으로 커밋했습니다.
+
+- `public/mediapipe/wasm/`
+- `public/mediapipe/models/hand_landmarker.task`
+
 ## 실행
 
 ```bash
@@ -32,6 +48,7 @@ cd ~/Documents/Project/git/cat-motion-hunting-game
 npm install
 npm run dev          # localhost
 npm run dev:host     # 같은 Wi-Fi 기기 접속용
+npm run dev:https   # iPhone Safari 카메라용 HTTPS (mkcert 필요)
 ```
 
 빌드:
@@ -43,14 +60,36 @@ npm run preview
 
 ### 카메라(보안 컨텍스트)
 
-브라우저는 **localhost 또는 HTTPS** 에서만 `getUserMedia`를 허용합니다.
+브라우저 카메라(`getUserMedia`)는 **secure context**(HTTPS 또는 localhost)에서만 동작합니다.
 
-| 환경 | 방법 |
-| --- | --- |
-| 맥북/맥미니 | `npm run dev` → `http://localhost:5173` |
-| 같은 Wi-Fi 아이폰 | 맥에서 `npm run dev:host` 후 터미널에 표시된 `http://<맥LAN-IP>:5173` — **HTTP는 iOS Safari에서 카메라가 막힐 수 있음** |
-| 아이폰 HTTPS | [mkcert](https://github.com/FiloSottile/mkcert) 등으로 로컬 인증서를 만들고 Vite `server.https`에 연결, 또는 신뢰된 HTTPS 호스트에 `npm run build` 결과 배포 |
-| 손 트래킹 불가 | HUD에서 손 트래킹 OFF, 또는 화면을 드래그(휠=깊이) |
+#### 맥/맥미니(로컬)
+- `npm run dev` 후 `http://localhost:5173`
+
+#### 같은 Wi-Fi에서 아이폰 접속(HTTP)
+- `npm run dev:host`
+- iPhone Safari에서 `http://<맥LAN-IP>:5173` 접속
+
+> iOS Safari는 기기/버전에 따라 HTTP 카메라가 막힐 수 있습니다. 이 경우 아래 HTTPS 절차로 전환하세요.
+
+#### iPhone Safari 카메라용 HTTPS (로컬)
+
+1) mkcert 준비:
+```bash
+brew install mkcert
+mkcert -install
+mkdir -p certs
+mkcert -key-file certs/localhost-key.pem -cert-file certs/localhost.pem localhost 127.0.0.1
+```
+
+2) HTTPS로 실행:
+```bash
+npm run dev:https
+```
+
+3) iPhone에서 `https://<맥LAN-IP>:5173` 접속 → 인증서 경고에서 예외(신뢰) 추가 → 카메라 권한 허용.
+
+#### 손 트래킹이 안될 때(폴백)
+- HUD의 **손 트래킹 OFF** 또는 카메라 실패 시 자동으로 **마우스/터치 드래그 + 휠(깊이)** 로 루어를 조작할 수 있습니다.
 
 ### TV / 외부 디스플레이
 
