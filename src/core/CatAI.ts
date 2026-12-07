@@ -28,9 +28,10 @@ function clamp(v: number, lo: number, hi: number): number {
 
 export class CatAI {
   readonly pose: CatPose = {
-    position: { x: 0, y: 0, z: 0.4 },
+    // Sit on the daycare mat in front of the first-person camera (face +Z toward player).
+    position: { x: 0, y: 0, z: -0.55 },
     yaw: 0,
-    lookAt: { x: 0, y: 0.6, z: -1 },
+    lookAt: { x: 0, y: 0.55, z: 1.2 },
     state: 'idle',
     pawSide: 'none',
     holdTimer: 0,
@@ -41,7 +42,7 @@ export class CatAI {
   private cooldown = 0;
 
   reset(): void {
-    this.pose.position = { x: 0, y: 0, z: 0.4 };
+    this.pose.position = { x: 0, y: 0, z: -0.55 };
     this.pose.yaw = 0;
     this.pose.state = 'idle';
     this.pose.pawSide = 'none';
@@ -175,8 +176,8 @@ export class CatAI {
       this.pose.position.x += (dx / d) * step;
       this.pose.position.z += (dz / d) * step;
     }
-    this.pose.position.x = clamp(this.pose.position.x, -2.2, 2.2);
-    this.pose.position.z = clamp(this.pose.position.z, -1.6, 1.8);
+    this.pose.position.x = clamp(this.pose.position.x, -1.35, 1.35);
+    this.pose.position.z = clamp(this.pose.position.z, -2.1, 0.15);
   }
 
   private idleDrift(dt: number): void {

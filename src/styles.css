@@ -21,8 +21,8 @@ body,
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(circle at 20% 10%, #fff7ea 0%, transparent 40%),
-    linear-gradient(160deg, #d9c3a4 0%, #b7c7b0 48%, #8fa7b5 100%);
+    radial-gradient(circle at 18% 12%, #fff0f6 0%, transparent 42%),
+    linear-gradient(160deg, #ffe8f0 0%, #e8f8ff 48%, #fff8e6 100%);
   color: var(--ink);
   font-family: var(--font-body);
 }

@@ -4,6 +4,11 @@ import { ProceduralCat } from './ProceduralCat';
 import { FishingRod } from './FishingRod';
 import { createToonMaterial, addOutline } from './ToonMaterials';
 
+/**
+ * First-person daycare playroom:
+ * eye-level camera looking slightly down at the cat + lure play zone.
+ * Rod enters from bottom (half visible); lure stays fully on screen.
+ */
 export class SceneWorld {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
@@ -24,15 +29,16 @@ export class SceneWorld {
     this.renderer.shadowMap.enabled = true;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 50);
-    this.camera.position.set(0, 1.55, 4.2);
-    this.camera.lookAt(0, 0.55, 0);
+    // Cooking-game-like FPS framing: eye height, slight downward tilt.
+    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.05, 40);
+    this.camera.position.set(0, 1.28, 1.55);
+    this.camera.lookAt(0, 0.28, -0.55);
 
-    this.scene.background = new THREE.Color('#c9d6c8');
-    this.scene.fog = new THREE.Fog('#c9d6c8', 8, 18);
+    this.scene.background = new THREE.Color('#ffe8f0');
+    this.scene.fog = new THREE.Fog('#ffe8f0', 6, 14);
 
     this.addLights();
-    this.addRoom();
+    this.addDaycareRoom();
 
     this.cat = new ProceduralCat(breed);
     this.rod = new FishingRod(toy);
@@ -54,15 +60,14 @@ export class SceneWorld {
     this.cat.sync(pose, dt);
     this.rod.setHeld(pose.state === 'catchHold');
     if (pose.state === 'catchHold') {
-      // Pin lure near paws during hold.
       const hold = new THREE.Vector3(
-        pose.position.x + Math.sin(pose.yaw) * 0.35,
-        0.35 + pose.position.y,
-        pose.position.z + Math.cos(pose.yaw) * 0.35,
+        pose.position.x + Math.sin(pose.yaw) * 0.28,
+        0.32 + pose.position.y,
+        pose.position.z + Math.cos(pose.yaw) * 0.28,
       );
-      this.rod.lure.position.lerp(hold, 0.35);
+      this.rod.lure.position.lerp(hold, 0.4);
     }
-    this.rod.sync(lure);
+    this.rod.sync(lure, this.camera);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -72,63 +77,131 @@ export class SceneWorld {
   }
 
   private addLights(): void {
-    const hemi = new THREE.HemisphereLight(0xfff2df, 0x6f7f6a, 1.1);
-    const key = new THREE.DirectionalLight(0xffe6c8, 1.35);
-    key.position.set(3, 6, 4);
+    const hemi = new THREE.HemisphereLight(0xfff0f6, 0xb8d9c8, 1.15);
+    const key = new THREE.DirectionalLight(0xfff2d6, 1.2);
+    key.position.set(2.5, 5.5, 3);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
-    const rim = new THREE.DirectionalLight(0x9ec7ff, 0.55);
-    rim.position.set(-4, 3, -2);
-    this.scene.add(hemi, key, rim);
+    const fill = new THREE.DirectionalLight(0xc9e7ff, 0.45);
+    fill.position.set(-3, 2.5, 1);
+    this.scene.add(hemi, key, fill);
   }
 
-  private addRoom(): void {
-    const floorMat = createToonMaterial('#d8b58a');
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(4.5, 48), floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    this.scene.add(floor);
+  private addDaycareRoom(): void {
+    // Soft foam floor tiles (daycare vibe)
+    const tileColors = ['#ffd6e7', '#d6f3ff', '#e8ffd6', '#fff0c2'];
+    for (let x = -2; x <= 2; x++) {
+      for (let z = -3; z <= 1; z++) {
+        const color = tileColors[((x + 2) + (z + 3)) % tileColors.length]!;
+        const tile = new THREE.Mesh(
+          new THREE.BoxGeometry(0.96, 0.04, 0.96),
+          createToonMaterial(color),
+        );
+        tile.position.set(x * 1.0, 0.02, z * 1.0);
+        tile.receiveShadow = true;
+        this.scene.add(tile);
+      }
+    }
 
-    const rug = new THREE.Mesh(
-      new THREE.CircleGeometry(1.6, 32),
-      createToonMaterial('#c46b5a'),
-    );
-    rug.rotation.x = -Math.PI / 2;
-    rug.position.y = 0.01;
-    this.scene.add(rug);
-
-    const wallMat = createToonMaterial('#efe4d4');
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), wallMat);
-    back.position.set(0, 2, -3.2);
+    // Pastel walls
+    const wallMat = createToonMaterial('#fff5fb');
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.4), wallMat);
+    back.position.set(0, 1.7, -3.4);
     this.scene.add(back);
 
-    const windowFrame = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.4, 1.6),
-      createToonMaterial('#9ec7e8'),
-    );
-    windowFrame.position.set(0, 2.1, -3.15);
-    this.scene.add(windowFrame);
+    const left = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.4), createToonMaterial('#e8f8ff'));
+    left.position.set(-3.4, 1.7, -1);
+    left.rotation.y = Math.PI / 2;
+    this.scene.add(left);
 
-    const sofa = new THREE.Mesh(
-      new THREE.BoxGeometry(2.2, 0.7, 0.8),
-      createToonMaterial('#7f9e78'),
-    );
-    sofa.position.set(-2.2, 0.35, -1.8);
-    sofa.castShadow = true;
-    addOutline(sofa, 0.02);
-    this.scene.add(sofa);
+    const right = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.4), createToonMaterial('#fff8e6'));
+    right.position.set(3.4, 1.7, -1);
+    right.rotation.y = -Math.PI / 2;
+    this.scene.add(right);
 
-    const plantPot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.22, 0.28, 10),
-      createToonMaterial('#b57a5a'),
+    // Window + soft sky
+    const windowPane = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.8, 1.2),
+      createToonMaterial('#9ad7ff'),
     );
-    plantPot.position.set(2.3, 0.14, -1.5);
-    const leaves = new THREE.Mesh(
-      new THREE.SphereGeometry(0.28, 12, 10),
-      createToonMaterial('#4f8f4a'),
+    windowPane.position.set(-1.2, 2.0, -3.35);
+    this.scene.add(windowPane);
+
+    // Wall stickers (stars / simple shapes)
+    this.addStar(-0.1, 2.55, -3.35, '#ffb4d9');
+    this.addStar(0.55, 2.35, -3.35, '#ffe08a');
+    this.addStar(1.1, 2.6, -3.35, '#b8f0c8');
+
+    // Cat tower (left)
+    this.addCatTower(-1.85, 0, -1.7);
+
+    // Scratching post (right)
+    this.addScratcher(1.7, 0, -1.35);
+
+    // Soft toy basket
+    const basket = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.32, 0.25, 12),
+      createToonMaterial('#f0c27a'),
     );
-    leaves.position.set(2.3, 0.48, -1.5);
-    this.scene.add(plantPot, leaves);
+    basket.position.set(1.55, 0.14, -0.35);
+    basket.castShadow = true;
+    addOutline(basket, 0.02);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), createToonMaterial('#ff7aa2'));
+    ball.position.set(1.55, 0.32, -0.35);
+    this.scene.add(basket, ball);
+
+    // Low play bench / cushions
+    const cushion = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 0.18, 0.55),
+      createToonMaterial('#9ad0c2'),
+    );
+    cushion.position.set(-1.6, 0.12, -0.2);
+    cushion.castShadow = true;
+    addOutline(cushion, 0.02);
+    this.scene.add(cushion);
+  }
+
+  private addCatTower(x: number, y: number, z: number): void {
+    const wood = createToonMaterial('#e7c6a0');
+    const carpet = createToonMaterial('#c9a0dc');
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.35, 10), wood);
+    pole.position.set(x, y + 0.7, z);
+    pole.castShadow = true;
+    addOutline(pole, 0.03);
+
+    const platform = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.08, 16), carpet);
+    platform.position.set(x, y + 0.85, z);
+    platform.castShadow = true;
+    addOutline(platform, 0.03);
+
+    const house = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.55), carpet);
+    house.position.set(x, y + 0.28, z);
+    house.castShadow = true;
+    addOutline(house, 0.03);
+
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.07, 14), wood);
+    top.position.set(x, y + 1.35, z);
+    this.scene.add(pole, platform, house, top);
+  }
+
+  private addScratcher(x: number, y: number, z: number): void {
+    const sisal = createToonMaterial('#d2b48c');
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.08, 14), createToonMaterial('#8fd3c8'));
+    base.position.set(x, y + 0.04, z);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.85, 12), sisal);
+    pole.position.set(x, y + 0.5, z);
+    pole.castShadow = true;
+    addOutline(pole, 0.03);
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), createToonMaterial('#ff9ebd'));
+    pad.position.set(x, y + 0.95, z);
+    this.scene.add(base, pole, pad);
+  }
+
+  private addStar(x: number, y: number, z: number, color: string): void {
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), createToonMaterial(color));
+    star.position.set(x, y, z);
+    star.rotation.z = Math.PI / 4;
+    this.scene.add(star);
   }
 
   private readonly onResize = (): void => {

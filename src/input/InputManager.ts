@@ -9,7 +9,8 @@ export class InputManager {
   private readonly lureFilter = new Vec3OneEuro();
   private cameraEnabled = true;
   private prev: LurePose = {
-    position: { x: 0, y: 0.8, z: -0.2 },
+    // First-person play volume: in front of camera, above the floor mat.
+    position: { x: 0.1, y: 0.55, z: -0.75 },
     velocity: { x: 0, y: 0, z: 0 },
     active: false,
   };
@@ -42,10 +43,11 @@ export class InputManager {
       return this.prev;
     }
 
-    // Map normalized hand to play volume in front of the cat.
-    const rawX = (hand.x - 0.5) * 3.4;
-    const rawY = (1 - hand.y) * 1.7 + 0.1;
-    const rawZ = (0.55 - hand.depth) * 2.4;
+    // First-person mapping: screen XY → lure left/right + height,
+    // hand size (depth) nudges forward/back so the lure stays fully visible.
+    const rawX = (hand.x - 0.5) * 1.9;
+    const rawY = (1 - hand.y) * 1.05 + 0.12;
+    const rawZ = -0.35 - (1 - hand.y) * 0.85 - (1 - hand.depth) * 0.45;
 
     const filtered = this.lureFilter.filter(rawX, rawY, rawZ, hand.timestamp);
     const velocity = {
