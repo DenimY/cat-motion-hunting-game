@@ -87,6 +87,12 @@ export class Game {
     const state = this.ai.pose.state;
     if (state === 'catchHold') {
       this.onStatus?.('잡았다! 잠깐 쉬는 중…');
+    } else if (state.startsWith('hide')) {
+      this.onStatus?.('숨숨집으로…');
+    } else if (state === 'reachSplay' || state === 'launchStretch') {
+      this.onStatus?.('점프!');
+    } else if (state === 'swipeOutL' || state === 'swipeOutR') {
+      this.onStatus?.('앞발 훅!');
     }
 
     this.raf = requestAnimationFrame(this.tick);

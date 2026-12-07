@@ -1,12 +1,30 @@
 export type CatState =
   | 'idle'
-  | 'interested'
-  | 'track'
-  | 'crouch'
-  | 'jump'
-  | 'swipeL'
-  | 'swipeR'
-  | 'catchHold';
+  /** A0: low lock-on before hunt */
+  | 'prepLock'
+  /** A1: low shuffle left/right */
+  | 'shuffleTrack'
+  /** A2: outward→inward front-paw hook */
+  | 'swipeOutL'
+  | 'swipeOutR'
+  /** A3: pin lure under paw */
+  | 'pinUnderPaw'
+  /** B0: spring load */
+  | 'crouchLoad'
+  /** B1: leave ground, body stretch */
+  | 'launchStretch'
+  /** B2: peak reach + toe splay */
+  | 'reachSplay'
+  /** B3: clasp lure toward chest */
+  | 'claspPull'
+  /** success hold / pause */
+  | 'catchHold'
+  /** C: retreat to hidey-hole */
+  | 'hideBreak'
+  | 'hideCrawl'
+  | 'hideEnter'
+  | 'hidePeek'
+  | 'hideExit';
 
 export type BreedId = 'black' | 'white' | 'cheese' | 'ragdoll';
 
@@ -64,4 +82,9 @@ export interface CatPose {
   state: CatState;
   pawSide: 'left' | 'right' | 'none';
   holdTimer: number;
+  /** 0..1 animation intensity hints for procedural/GLB layers */
+  splay: number;
+  arch: number;
+  /** 0 = fully visible, 1 = inside hidey-hole */
+  hideAmount: number;
 }
